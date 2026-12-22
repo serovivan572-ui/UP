@@ -1,6 +1,7 @@
 """Atomic UTF-8 preserving mysqldump backup; suitable for Task Scheduler."""
 
 import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -9,19 +10,42 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULTS = ROOT / "private" / "mysql_backup.cnf"
-DUMP = Path(r"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe")
 BACKUPS = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "backups"
 
 
+def find_dump():
+    configured = os.environ.get("UP_MYSQLDUMP_EXE")
+    candidates = [Path(configured)] if configured else []
+    found = shutil.which("mysqldump.exe") or shutil.which("mysqldump")
+    if found:
+        candidates.append(Path(found))
+    for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
+        if base:
+            candidates.extend(sorted(Path(base, "MySQL").glob("MySQL Server */bin/mysqldump.exe"), reverse=True))
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate.resolve()
+    raise SystemExit("mysqldump.exe не найден. Укажите путь в UP_MYSQLDUMP_EXE.")
+
+
+def database_port():
+    env_file = ROOT / "private" / "app.env"
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("REPAIR_DB_PORT="):
+            return line.split("=", 1)[1]
+    return "3306"
+
+
 def main():
-    if not DEFAULTS.is_file() or not DUMP.is_file():
-        raise SystemExit("Не найден mysqldump или файл учетных данных.")
+    if not DEFAULTS.is_file():
+        raise SystemExit("Не найден файл учетных данных резервирования.")
+    dump = find_dump()
     BACKUPS.mkdir(parents=True, exist_ok=True)
     target = BACKUPS / f"technoservice_{datetime.now():%Y%m%d_%H%M%S}.sql"
     temporary = Path(str(target) + ".partial")
     cmd = [
-        str(DUMP), f"--defaults-extra-file={DEFAULTS}", "--host=127.0.0.1",
-        "--port=3306", "--single-transaction", "--routines", "--triggers",
+        str(dump), f"--defaults-extra-file={DEFAULTS}", "--host=127.0.0.1",
+        f"--port={database_port()}", "--single-transaction", "--routines", "--triggers",
         "--events", "--no-tablespaces", "--set-gtid-purged=OFF",
         "--default-character-set=utf8mb4", "--databases",
         "technoservice_repair_d1d2",

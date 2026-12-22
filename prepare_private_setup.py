@@ -22,6 +22,9 @@ secret = token_urlsafe(48)
 ui_admin_password = token_urlsafe(18)
 ui_manager_password = token_urlsafe(18)
 ui_specialist_password = token_urlsafe(18)
+ui_admin_hash = generate_password_hash(ui_admin_password)
+ui_manager_hash = generate_password_hash(ui_manager_password)
+ui_specialist_hash = generate_password_hash(ui_specialist_password)
 
 
 def sql_quote(value):
@@ -67,12 +70,14 @@ GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON technoservice_repair_d1d2.* TO 'techn
 GRANT SHOW_ROUTINE ON *.* TO 'technoservice_backup'@'localhost';
 USE technoservice_repair_d1d2;
 INSERT INTO app_user(full_name,login,password_hash,role_code)
-VALUES('Администратор системы','ts_admin',{sql_quote(generate_password_hash(ui_admin_password))},'admin')
-ON DUPLICATE KEY UPDATE password_hash=VALUES(password_hash),is_active=1;
-UPDATE app_user SET password_hash={sql_quote(generate_password_hash(ui_manager_password))},is_active=1
-WHERE login='demo_manager_2026';
-UPDATE app_user SET password_hash={sql_quote(generate_password_hash(ui_specialist_password))},is_active=1
-WHERE login='demo_specialist_2026';
+VALUES('Администратор системы','ts_admin',{sql_quote(ui_admin_hash)},'admin')
+ON DUPLICATE KEY UPDATE password_hash={sql_quote(ui_admin_hash)},role_code='admin',is_active=1;
+INSERT INTO app_user(full_name,login,password_hash,role_code)
+VALUES('Менеджер','demo_manager_2026',{sql_quote(ui_manager_hash)},'manager')
+ON DUPLICATE KEY UPDATE password_hash={sql_quote(ui_manager_hash)},role_code='manager',is_active=1;
+INSERT INTO app_user(full_name,login,password_hash,role_code)
+VALUES('Специалист','demo_specialist_2026',{sql_quote(ui_specialist_hash)},'specialist')
+ON DUPLICATE KEY UPDATE password_hash={sql_quote(ui_specialist_hash)},role_code='specialist',is_active=1;
 """
 (PRIVATE / "setup_accounts.sql").write_text(sql, encoding="utf-8")
 print("Подготовлены локальные настройки и SQL для MySQL Workbench в private/.")
