@@ -1,0 +1,17 @@
+{
+  "request_number": "ITEST-20261222-001",
+  "request_id": 2,
+  "status": "done",
+  "qr_png_bytes": 1166,
+  "workflow_rows": {
+    "request_assignment": 1,
+    "request_comment": 1,
+    "repair_work": 1,
+    "part_usage": 1,
+    "status_history": 3,
+    "notification": 6,
+    "deadline_extension": 1,
+    "service_feedback": 1
+  },
+  "checked_at": "2026-12-22T20:33:51.555936"
+}

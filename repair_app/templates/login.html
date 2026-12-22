@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Вход{% endblock %}{% block content %}
+<div class="auth-shell"><section class="panel auth-panel"><div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div><h1>Вход в систему</h1><p class="muted">Управление заявками на ремонт оборудования.</p>
+<form action="{{ url_for('login_post') }}" method="post" class="form-stack">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ next }}">
+  <label>Логин<input name="login" autocomplete="username" required autofocus></label>
+  <label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+  <button class="button primary">Войти</button>
+</form><p class="muted small">Клиенту: <a href="{{ url_for('track') }}">проверить статус заявки</a>.</p></section></div>
+{% endblock %}
