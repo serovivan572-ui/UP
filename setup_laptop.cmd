@@ -18,7 +18,7 @@ if not errorlevel 1 (
 if errorlevel 1 goto failed
 
 :dependencies
-for /f %%V in ('".venv\Scripts\python.exe" -c "import sys; print(f'cp{sys.version_info.major}{sys.version_info.minor}')"') do set "PYTAG=%%V"
+for /f %%V in ('.venv\Scripts\python.exe -c "import sys; print(sys.version_info.major * 100 + sys.version_info.minor)"') do set "PYTAG=cp%%V"
 if exist "wheelhouse\%PYTAG%\*.whl" (
     ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check --no-index --find-links "wheelhouse\%PYTAG%" -r requirements.txt
     if not errorlevel 1 goto database
